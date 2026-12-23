@@ -47,12 +47,16 @@ Kolibri changes how any of this works, they do nothing and Kolibri stays light.
 and an administrator, takes screenshots of the main screens in Dark and Light at computer and phone widths, and checks
 that Light looks the same as Kolibri without the plugin.
 
-## Not dark yet
+## What stays as it is
 
-Parts of Kolibri with fixed light colours of their own, which the plugin doesn't change yet: the date picker
-(`.calendar`), tooltips (`.popper`, onboarding tours), alerts (`.alert`), the switch's thumb, the Android app's bottom
-bar, the sort arrows in table headings, and content shown in frames (HTML5 apps, PDFs, video players) that doesn't
-follow `color-scheme`.
+- **Content** shown in frames keeps its own colours: PDFs, EPUBs, videos' players, HTML5 apps and H5P. Games follow
+  the device's setting when they're on Auto.
+- **Parts of Kolibri the plugin can't reach:** colours written into Kolibri's own scripts rather than its theme or
+  stylesheets. The plugin changes the ones it found in Kolibri 0.19.5 (fixed light colours in the stylesheets, black
+  sort arrows in tables, white icons on blue buttons); the screenshots check lists anything large that's still light
+  (`still-light.txt`).
+- **Kolibri versions:** the stylesheet fixes name Kolibri 0.19.5's own parts. On another version the theme still
+  works, but some of those parts may be light again.
 
 ## Licence
 

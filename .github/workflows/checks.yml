@@ -56,6 +56,9 @@ jobs:
           c = Classroom.objects.create(name='Class 4', parent=f)
           c.add_member(learner)
           c.add_coach(coach)
+          from kolibri.core.lessons.models import Lesson
+          Lesson.objects.create(title='Clean water', description='Reading for this week', collection=c, created_by=coach, is_active=True)
+          Lesson.objects.create(title='Our community', collection=c, created_by=coach)
           "
       - name: A small channel from Kolibri Studio, for Learn's screens
         continue-on-error: true

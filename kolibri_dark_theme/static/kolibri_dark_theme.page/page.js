@@ -79,12 +79,14 @@
             ? "Your choice is kept with your Kolibri account on this device."
             : "Your choice is kept in this browser. Sign in to keep it with your Kolibri account.";
           return h(AppBarPage, { props: { title: "Theme" } }, [
-            h("div", { style: { background: t.surface, color: t.text, padding: "24px", borderRadius: "8px", maxWidth: "640px",
-              boxShadow: "0 1px 2px rgba(0,0,0,.14), 0 2px 1px -1px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.2)" } }, [
-              h("h1", { style: { fontSize: "24px", margin: "0 0 16px" } }, "Theme"),
-              h("div", { attrs: { role: "radiogroup", "aria-label": "Theme" } }, radios),
-              h("p", { style: { color: t.annotation, marginTop: "16px", marginBottom: "0" } }, note),
-              vm.problem ? h("p", { attrs: { role: "alert" }, style: { color: t.error } }, vm.problem) : null
+            // Kolibri's own page card (as on Profile), with its gap under the app bar
+            h("KPageContainer", [
+              h("div", { style: { color: t.text, maxWidth: "640px" } }, [
+                h("h1", { style: { fontSize: "24px", margin: "0 0 16px" } }, "Theme"),
+                h("div", { attrs: { role: "radiogroup", "aria-label": "Theme" } }, radios),
+                h("p", { style: { color: t.annotation, marginTop: "16px", marginBottom: "0" } }, note),
+                vm.problem ? h("p", { attrs: { role: "alert" }, style: { color: t.error } }, vm.problem) : null
+              ])
             ])
           ]);
         }

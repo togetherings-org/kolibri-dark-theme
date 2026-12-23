@@ -65,6 +65,39 @@ def shoot(page, base, path, out, name, errors):
     return theme
 
 
+LIGHT_SCAN = """() => {
+  // Large, nearly white or pale grey backgrounds left on a dark screen. Coloured ones (Kolibri's blue and yellow
+  // buttons and highlights) are meant, and so are pictures and framed content.
+  const out = {};
+  for (const el of document.querySelectorAll('body *')) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.width * r.height < 600) continue;
+    if (el.closest('iframe, img, video, canvas, svg')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    const m = /rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)/.exec(cs.backgroundColor);
+    if (!m || (m[4] !== undefined && +m[4] < 0.5)) continue;
+    const [R, G, B] = [+m[1], +m[2], +m[3]];
+    if ((0.2126 * R + 0.7152 * G + 0.0722 * B) / 255 < 0.6 || Math.max(R, G, B) - Math.min(R, G, B) > 40) continue;
+    const cls = typeof el.className === 'string' ? el.className.trim().split(/\\s+/).filter(Boolean).slice(0, 2) : [];
+    const key = el.tagName.toLowerCase() + cls.map(c => '.' + c).join('') + ' ' + cs.backgroundColor;
+    out[key] = (out[key] || 0) + 1;
+  }
+  return out;
+}"""
+
+
+def light_parts(page, name, leftovers):
+    """Report what's still light on a dark screen."""
+    try:
+        found = page.evaluate(LIGHT_SCAN)
+    except Exception as e:
+        found = {"(couldn't check: %s)" % str(e).splitlines()[0]: 1}
+    for key, n in sorted(found.items()):
+        leftovers.append("%s: %s (%d)" % (name, key, n))
+        print("  still light: %s (%d)" % (key, n), flush=True)
+
+
 def frame_check(page, base, label):
     """What a game on its Auto setting sees, in its sandboxed frame on Edugame Hub's games page: dark or light."""
     page.goto("about:blank")
@@ -81,6 +114,63 @@ def frame_check(page, base, label):
     return seen
 
 
+def click_first(page, name_pattern):
+    button = page.get_by_role("button", name=re.compile(name_pattern, re.I)).locator("visible=true")
+    if not button.count():
+        return False
+    button.first.click()
+    page.wait_for_timeout(1500)
+    return True
+
+
+def hover_for_tooltip(page):
+    """Hover over Kolibri's info icons, then its icon buttons, until a tooltip shows."""
+    for selector in [".info-icon", ".ui-icon-button", "button[aria-label]"]:
+        items = page.locator(selector).locator("visible=true")
+        for i in range(min(items.count(), 8)):
+            try:
+                items.nth(i).hover(timeout=3000)
+                page.wait_for_timeout(700)
+            except Exception:
+                continue
+            if page.locator(".popper").locator("visible=true").count():
+                return True
+    return False
+
+
+def class_id(page, base):
+    r = page.request.get(base + "api/auth/classroom/")
+    return r.json()[0]["id"] if r.ok and r.json() else ""
+
+
+def extra_screens(page, base, who, size_name, out, leftovers, errors):
+    """Parts that only show after a click or under the pointer, and pages with switches and tables."""
+    shots = []
+    if who == "admin":
+        shoot(page, base, "en/facility/#/users", out, "dark-facility-users-admin-%s" % size_name, errors)
+        light_parts(page, "facility-users", leftovers)
+        shoot(page, base, "en/facility/#/data", out, "dark-facility-data-admin-%s" % size_name, errors)
+        if click_first(page, "^generate log$"):
+            page.screenshot(path=os.path.join(out, "dark-date-picker-admin-%s.png" % size_name))
+            print("dark-date-picker-admin-%s.png" % size_name, flush=True)
+            light_parts(page, "date picker", leftovers)
+        else:
+            print("  no Generate log button: no date picker shot", flush=True)
+        if size_name == "computer":
+            shoot(page, base, "en/facility/#/classes", out, "dark-tooltip-admin-computer", errors)
+            if hover_for_tooltip(page):
+                page.screenshot(path=os.path.join(out, "dark-tooltip-admin-computer.png"))
+                print("  tooltip shown", flush=True)
+                light_parts(page, "tooltip", leftovers)
+            else:
+                print("  no tooltip found to show", flush=True)
+    if who == "coach":
+        cid = class_id(page, base)
+        shoot(page, base, "en/coach/#/%s/lessons" % cid, out, "dark-coach-lessons-coach-%s" % size_name, errors)
+        light_parts(page, "coach lessons", leftovers)
+    return shots
+
+
 def open_menu(page):
     try:
         page.get_by_role("button", name=re.compile("menu|navigation", re.I)).locator("visible=true").first.click(timeout=8000)
@@ -93,6 +183,7 @@ def open_menu(page):
 def main(base, out, mode):
     os.makedirs(out, exist_ok=True)
     problems = []
+    leftovers = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for who, password in USERS.items():
@@ -108,6 +199,8 @@ def main(base, out, mode):
                         theme = shoot(page, base, path, out, "dark-%s-%s-%s" % (name, who, size_name), errors)
                         if theme != "dark":
                             problems.append("%s %s: not dark" % (name, who))
+                        light_parts(page, "%s %s %s" % (name, who, size_name), leftovers)
+                    extra_screens(page, base, who, size_name, out, leftovers, errors)
                     page.goto(base + SCREENS[who][0][1])
                     page.wait_for_timeout(4000)
                     open_menu(page)
@@ -147,6 +240,9 @@ def main(base, out, mode):
             page.screenshot(path=os.path.join(out, "auto-device-dark-loading-guest-phone.png"))
             ctx.close()
         browser.close()
+    if mode == "plugin":
+        with open(os.path.join(out, "still-light.txt"), "w") as f:
+            f.write("\n".join(leftovers) + "\n" if leftovers else "Nothing large is still light.\n")
     if problems:
         print("\n".join(problems))
         sys.exit(1)

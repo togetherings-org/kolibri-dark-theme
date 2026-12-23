@@ -39,6 +39,29 @@ TEXT_PAIRS = [(t, T[t], name, bg) for t in TEXT_TOKENS for name, bg in BACKGROUN
     ("grey text v_800", GREY["v_800"], "surface", c.SURFACE),
 ]
 
+def over(rgb, alpha, base):
+    """A tint of rgb at alpha laid over the base colour, as the browser draws it."""
+    b = [int(base.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join("%02X" % round(alpha * c + (1 - alpha) * d) for c, d in zip(rgb, b))
+
+
+# The parts of Kolibri's stylesheets with fixed light colours that the dark theme changes (colours._rules).
+TEXT_PAIRS += [
+    ("tooltip and tour text", c.TEXT, "tooltip", c.RAISED),
+    ("date picker text", c.TEXT, "date picker", c.SURFACE),
+    ("help text under a field", T["annotation"], "surface", c.SURFACE),
+    ("a field's error", T["error"], "text field", c.FIELD),
+    ("a field's label under the pointer", c.TEXT, "text field", c.FIELD),
+    ("menu icon", T["annotation"], "menu", c.SURFACE),
+    ("round icon button", T["annotation"], "its background", GREY["v_200"]),
+    ("Device page's warning", c.TEXT, "its background", c.WARNING_SOLID),
+    ("Android bottom bar text", c.TEXT, "the bar", c.APP_BAR),
+] + [
+    ("%s alert text" % kind, c.TEXT, "%s tint" % kind, over(a["tint"], 0.12, c.SURFACE)) for kind, a in c.ALERT.items()
+] + [
+    ("%s alert's link" % kind, a["colour"], "%s tint" % kind, over(a["tint"], 0.12, c.SURFACE)) for kind, a in c.ALERT.items()
+]
+
 EDGE_PAIRS = [
     ("open tab's line", c.HIGHLIGHT, "app bar", c.APP_BAR),
     ("focus outline", T["focusOutline"], "page", c.PAGE),
@@ -46,6 +69,13 @@ EDGE_PAIRS = [
     ("primary button", T["primary"], "surface", c.SURFACE),
     ("yellow highlight", T["secondary"], "surface", c.SURFACE),
     ("progress, mastered", T["mastered"], "surface", c.SURFACE),
+    ("table's sort arrow", GREY["v_800"], "surface", c.SURFACE),
+    ("switch knob, off", c.SWITCH["thumb"], "surface", c.SURFACE),
+    ("switch knob, off", c.SWITCH["thumb"], "its track", c.SWITCH["track"]),
+    ("switch knob, on", c.SWITCH["thumb_on"], "surface", c.SURFACE),
+    ("switch knob, on", c.SWITCH["thumb_on"], "its track", c.SWITCH["track_on"]),
+    ("Android bottom bar's icons", T["text"], "the bar", c.APP_BAR),
+    ("white icon on a primary button, as changed", T["textInverted"], "primary button", T["primary"]),
 ]
 
 

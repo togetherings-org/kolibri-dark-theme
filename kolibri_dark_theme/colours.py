@@ -106,24 +106,133 @@ DARK = {
 }
 
 
+# Raised parts over cards: tooltips and Kolibri's onboarding tours.
+RAISED = "#2B3038"
+
+# Kolibri's switches (KSwitch): off, on and turned off.
+SWITCH = {
+    "track": "#4A515B",
+    "thumb": "#AEB6C1",
+    "track_on": BRAND["primary"]["v_200"],
+    "thumb_on": TOKENS["primary"],
+    "thumb_disabled": "#3A4049",
+}
+
+# Kolibri's alerts (UiAlert): the icon and link colours on each kind's tint, and the tint itself, laid over the card
+# (Kolibri's light: the tints are 12% of these colours, over white).
+ALERT = {
+    "info": {"colour": TOKENS["primary"], "tint": (37, 71, 243)},
+    "success": {"colour": TOKENS["success"], "tint": (76, 175, 80)},
+    "warning": {"colour": TOKENS["warning"], "tint": (255, 152, 0)},
+    "error": {"colour": TOKENS["error"], "tint": (244, 67, 54)},
+}
+# The Device page's warning, which Kolibri draws in a solid pale yellow.
+WARNING_SOLID = BRAND["secondary"]["v_100"]
+
+
+def _rules():
+    """(selectors, declarations) for the parts of Kolibri's stylesheets with fixed light colours, Kolibri 0.19.5.
+    Each comment says where the part is. Selectors with [data-v-...] are Kolibri's own, for parts whose class name
+    alone is too common."""
+    t, g = TOKENS, PALETTE["grey"]
+    rules = [
+        # The yellow line under the open tab in the app bar
+        (".list-item-navigation .router-link-active", "border-bottom-color:%s" % HIGHLIGHT),
+        # Text fields and drop-down lists: the field, its label under the pointer, help text, and when it's wrong
+        (".ui-textbox-label,.ui-select,[data-v-277c06ea] .ui-select-label", "background:%s" % FIELD),
+        (".ui-textbox:hover:not(.is-disabled):not(.is-active) .ui-textbox-label-text,"
+         ".ui-select:hover:not(.is-disabled):not(.is-active) .ui-select-label-text", "color:%s!important" % TEXT),
+        (".ui-textbox-feedback,.ui-select-feedback,.ui-select-no-results", "color:%s" % t["annotation"]),
+        ("[data-v-277c06ea] .ui-select-feedback", "background:%s!important" % SURFACE),
+        (".ui-textbox.is-invalid:not(.is-disabled) .ui-textbox-counter,"
+         ".ui-textbox.is-invalid:not(.is-disabled) .ui-textbox-feedback-text,"
+         ".ui-select.is-invalid:not(.is-disabled) .ui-select-label-text", "color:%s" % t["error"]),
+        (".ui-select-option.is-disabled", "color:%s" % g["v_400"]),
+        # Menus and pop-ups
+        (".ui-menu,.ui-popover-theme,.k-toolbar--type-default", "background-color:%s;border-color:%s" % (SURFACE, t["fineLine"])),
+        (".ui-menu-option:not(.is-divider):hover:not(.is-disabled),"
+         ".ui-menu-option:not(.is-divider):focus:not(.is-disabled)", "background-color:%s" % g["v_200"]),
+        (".ui-menu-option:not(.is-divider).is-disabled,"
+         ".ui-menu-option:not(.is-divider).is-disabled .ui-menu-option-secondary-text", "color:%s" % g["v_400"]),
+        (".ui-menu-option-icon", "color:%s" % t["annotation"]),
+        # Round icon buttons
+        (".ui-icon-button--color-black,.ui-icon-button--type-secondary.ui-icon-button--color-default",
+         "color:%s" % t["annotation"]),
+        (".ui-icon-button--type-primary.ui-icon-button--color-default", "background-color:%s" % g["v_200"]),
+        (".ui-icon-button--type-primary.ui-icon-button--color-default.has-dropdown-open,"
+         ".ui-icon-button--type-primary.ui-icon-button--color-default.has-focus-ring:focus,"
+         "body[modality=keyboard] .ui-icon-button--type-primary.ui-icon-button--color-default:focus",
+         "background-color:%s" % t["fineLine"]),
+        (".ui-icon-button--type-primary.ui-icon-button--color-default .ui-icon-button-focus-ring",
+         "background-color:%s" % g["v_300"]),
+        # Date picker (Coach's and Facility's date ranges)
+        (".calendar[data-v-0e8b7c2e]", "background:%s;color:%s" % (SURFACE, TEXT)),
+        # Tooltips, and the onboarding tours' bubbles
+        (".popper", "background-color:%s;border-color:%s;color:%s" % (RAISED, t["fineLine"], TEXT)),
+        ('.popper[x-placement^=top] .popper-arrow', "border-top-color:%s" % RAISED),
+        ('.popper[x-placement^=bottom] .popper-arrow', "border-bottom-color:%s" % RAISED),
+        ('.popper[x-placement^=right] .popper-arrow', "border-right-color:%s" % RAISED),
+        ('.popper[x-placement^=left] .popper-arrow', "border-left-color:%s" % RAISED),
+        (".tippy-tooltip.onboarding-theme,.tippy-tooltip.onboarding-theme .tippy-backdrop",
+         "background-color:%s;color:%s" % (RAISED, TEXT)),
+        (".tippy-tooltip.onboarding-theme", "border:1px solid %s" % t["fineLine"]),
+        # Alerts: Kolibri's notices (.alert), and UiAlert's text, icons and links
+        (".alert[data-v-7e4b18c9]", "background:%s" % SURFACE),
+        (".ui-alert__body", "color:%s" % TEXT),
+        ("[data-v-1200d4f0] .ui-alert--type-warning .ui-alert__body", "background-color:%s!important" % WARNING_SOLID),
+        # Switches
+        (".k-switch-track", "background-color:%s" % SWITCH["track"]),
+        (".k-switch-thumb", "background-color:%s" % SWITCH["thumb"]),
+        (".k-switch--color-primary.is-checked:not(.is-disabled) .k-switch-track", "background-color:%s" % SWITCH["track_on"]),
+        (".k-switch--color-primary.is-checked:not(.is-disabled) .k-switch-thumb", "background-color:%s" % SWITCH["thumb_on"]),
+        (".k-switch.is-disabled .k-switch-thumb", "background-color:%s" % SWITCH["thumb_disabled"]),
+        (".k-switch.is-disabled .k-switch-track", "background-color:rgba(255,255,255,.08)"),
+        (".k-switch.is-disabled .k-switch-input-wrapper,.k-switch.is-disabled .k-switch-label-text",
+         "color:%s" % t["textDisabled"]),
+        # Table headings' sort arrows: Kolibri's icon draws its arrows in a fixed black
+        (".sort-icon svg path", "fill:inherit"),
+        # The Android app's bottom bar, and the Device page's Android settings
+        (".android-nav-bottom-bar[data-v-b5127c60]", "background-color:%s" % APP_BAR),
+        (".android-bar[data-v-1200d4f0]", "border-top-color:%s" % t["fineLine"]),
+        (".slider-min-max[data-v-1200d4f0],.description[data-v-b1ff2a8a]", "color:%s" % t["annotation"]),
+        # White panels in Learn and Coach: side panels' bottom bars, the quiz maker, and pages that fade out at the end
+        (".container[data-v-6a41dcda],.container[data-v-2aed50f2],.container[data-v-3832b1f5],"
+         ".bottom-navigation[data-v-34b14eb4]", "background-color:%s" % SURFACE),
+        (".bottom-buttons-style[data-v-764eae2a]", "background-color:%s;border-top-color:%s" % (SURFACE, t["fineLine"])),
+        (".choose-question[data-v-2cca9626]", "background-color:%s;border-color:%s" % (g["v_50"], t["fineLine"])),
+        (".item-border[data-v-05a2e664]", "border-color:%s" % t["fineLine"]),
+        (".overlay[data-v-5f9587be]", "background:linear-gradient(rgba(35,39,46,0) 75%%,%s)" % SURFACE),
+        # Lists that scroll inside a card: the fade at their top and bottom
+        (".scroll-shadow[data-v-67973c16]",
+         "background:linear-gradient(%(s)s 30%%,rgba(35,39,46,0)),linear-gradient(rgba(35,39,46,0) 10px,%(s)s 70%%) bottom,"
+         "radial-gradient(at top,rgba(0,0,0,.5),transparent 70%%),radial-gradient(at bottom,rgba(0,0,0,.5),transparent 70%%) bottom;"
+         "background-attachment:local,local,scroll,scroll;background-repeat:no-repeat;"
+         "background-size:100%% 20px,100%% 20px,100%% 10px,100%% 10px" % {"s": SURFACE}),
+    ]
+    for kind, a in ALERT.items():
+        rules.append((".ui-alert--type-%s .ui-alert__icon,.ui-alert--type-%s a" % (kind, kind), "color:%s" % a["colour"]))
+    return rules
+
+
+def _scoped(selectors):
+    return ",".join("html[data-kolibri-theme=dark] " + sel.strip() for sel in _split(selectors))
+
+
+def _split(selectors):
+    # Split a selector list at its top-level commas (none of Kolibri's selectors here have commas inside brackets).
+    return [sel for sel in selectors.split(",") if sel.strip()]
+
+
 def head_css():
-    """Before Kolibri draws anything: a dark page and loading screen, and the parts of Kolibri's own stylesheet
-    that it writes once with its light colours (the page and text colour, and text selection)."""
+    """Before Kolibri draws anything: a dark page and loading screen, the parts of Kolibri's own stylesheet that it
+    writes once with its light colours (the page and text colour, and text selection), and the parts of Kolibri's
+    stylesheets with fixed light colours (_rules)."""
     # color-scheme: the browser's own parts (scroll bars, form controls) in the theme's colours. Chromium doesn't pass
     # it on to framed games, which still follow the device (tests/screenshots.py checks what a game sees).
-    return (
+    css = (
         "html[data-kolibri-theme=light]{color-scheme:light}"
         "html[data-kolibri-theme=dark]{color-scheme:dark;background:%(page)s}"
         "html[data-kolibri-theme=dark] body{background-color:%(page)s!important;color:%(text)s!important}"
         "html[data-kolibri-theme=dark] ::selection{background:%(selection)s}"
-        # Kolibri's yellow, under the open tab in the app bar
-        "html[data-kolibri-theme=dark] .list-item-navigation .router-link-active{border-bottom-color:%(highlight)s}"
-        # Parts of Kolibri's stylesheet with fixed light colours that people type in or choose from: text fields,
-        # drop-down lists, menus and pop-ups (the rest are listed in the README)
-        "html[data-kolibri-theme=dark] .ui-textbox-label,html[data-kolibri-theme=dark] .ui-select{background:%(field)s}"
-        "html[data-kolibri-theme=dark] .ui-menu,html[data-kolibri-theme=dark] .ui-popover-theme,"
-        "html[data-kolibri-theme=dark] .k-toolbar--type-default{background-color:%(surface)s;border-color:%(line)s}"
-        "html[data-kolibri-theme=dark] .ui-menu-option:not(.is-divider):hover:not(.is-disabled),"
-        "html[data-kolibri-theme=dark] .ui-menu-option:not(.is-divider):focus:not(.is-disabled){background-color:%(hover)s}"
-    ) % {"page": PAGE, "text": TEXT, "selection": BRAND["secondary"]["v_200"], "highlight": HIGHLIGHT,
-         "field": FIELD, "surface": SURFACE, "line": TOKENS["fineLine"], "hover": PALETTE["grey"]["v_200"]}
+    ) % {"page": PAGE, "text": TEXT, "selection": BRAND["secondary"]["v_200"]}
+    return css + "".join("%s{%s}" % (_scoped(sel), decl) for sel, decl in _rules())

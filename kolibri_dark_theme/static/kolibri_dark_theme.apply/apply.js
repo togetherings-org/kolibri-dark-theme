@@ -60,6 +60,25 @@
         return computedClass.call(this, style);
       };
     }
+    // The same for white icons that Kolibri puts on primary buttons (a quiz's Next and Back): once an icon is drawn,
+    // if what's behind it is light, it takes the button text's colour.
+    if (typeof Vue.mixin === "function") {
+      Vue.mixin({
+        mounted: function () {
+          if (this.$options.name !== "KIcon" || !isWhite(this.color) || !this.$el || !this.$el.style) return;
+          var el = this.$el, node = el.parentElement;
+          for (var i = 0; node && i < 6; i++, node = node.parentElement) {
+            var bg = window.getComputedStyle(node).backgroundColor;
+            var m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(bg || "");
+            if (!m || m[4] === "0") continue;
+            if (isLight("#" + [m[1], m[2], m[3]].map(function (n) { return ("0" + (+n).toString(16)).slice(-2); }).join(""))) {
+              el.style.fill = dark.tokens.textInverted;
+            }
+            return;
+          }
+        }
+      });
+    }
     var themeConfig = mod("kolibri/styles/themeConfig");
     if (themeConfig && themeConfig.appBar) paint(themeConfig.appBar, dark.appBar);
     document.documentElement.classList.add("kolibri-dark");
