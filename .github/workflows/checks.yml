@@ -1,0 +1,89 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  contrast:
+    name: Contrast of the dark colours
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - run: python -m pytest -q tests
+
+  kolibri:
+    name: Real Kolibri, with screenshots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      KOLIBRI_HOME: ${{ github.workspace }}/.kolibri-home
+      KOLIBRI_RUN_MODE: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Kolibri, this plugin, Edugame Hub and a browser
+        run: |
+          pip install kolibri playwright pillow
+          pip install -e .
+          # Edugame Hub, whose games page follows Kolibri's theme
+          git clone --depth 1 https://github.com/togetherings-org/edugame-hub "$RUNNER_TEMP/edugame-hub"
+          pip install -e "$RUNNER_TEMP/edugame-hub"
+          echo "EDUGAME_HUB_PATH=$RUNNER_TEMP/edugame-hub/games:$RUNNER_TEMP/edugame-hub/tests/fixtures/games" >> "$GITHUB_ENV"
+          python -m playwright install --with-deps chromium
+          echo "::notice title=Kolibri version::$(python -c 'import kolibri; print(kolibri.__version__)')"
+      - name: A test device with a learner, a coach, an administrator and a class
+        run: |
+          kolibri plugin enable kolibri_dark_theme edugame_hub
+          kolibri manage migrate
+          kolibri manage makemigrations kolibri_dark_theme --check --dry-run
+          kolibri manage provisiondevice --facility "Test School" --preset formal --superusername admin --superuserpassword admin123 --language_id en --noinput
+          kolibri manage shell -c "
+          from kolibri.core.auth.models import Facility, FacilityUser, Classroom
+          f = Facility.get_default_facility()
+          learner = FacilityUser.objects.create_user('learner', facility=f, password='learner123', full_name='Fatu Kamara')
+          coach = FacilityUser.objects.create_user('coach', facility=f, password='coach123', full_name='Mariama Sesay')
+          f.add_coach(coach)
+          c = Classroom.objects.create(name='Class 4', parent=f)
+          c.add_member(learner)
+          c.add_coach(coach)
+          from kolibri.core.lessons.models import Lesson
+          Lesson.objects.create(title='Clean water', description='Reading for this week', collection=c, created_by=coach, is_active=True)
+          Lesson.objects.create(title='Our community', collection=c, created_by=coach)
+          "
+      - name: A small channel from Kolibri Studio, for Learn's screens
+        continue-on-error: true
+        run: python tests/small_channel.py
+      - name: Screenshots with the plugin
+        run: |
+          kolibri start --port 8080
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 2; done
+          python -m tests.screenshots http://127.0.0.1:8080/ shots plugin
+          kolibri stop
+      - name: The same Light screens without the plugin
+        run: |
+          kolibri plugin disable kolibri_dark_theme
+          kolibri start --port 8080
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 2; done
+          python -m tests.screenshots http://127.0.0.1:8080/ shots plain
+          kolibri stop
+      - name: Light looks the same as Kolibri without the plugin
+        run: python -m tests.compare_light shots
+      - name: Kolibri's log
+        if: failure()
+        run: tail -n 80 "$KOLIBRI_HOME/logs/kolibri.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
