@@ -35,8 +35,8 @@ jobs:
         run: |
           pip install kolibri playwright pillow
           pip install -e .
-          # Trial: Edugame Hub's branch that follows Kolibri's theme (togetherings-org/edugame-hub, follow-kolibri-theme)
-          git clone --depth 1 -b follow-kolibri-theme https://github.com/togetherings-org/edugame-hub "$RUNNER_TEMP/edugame-hub"
+          # Edugame Hub, whose games page follows Kolibri's theme
+          git clone --depth 1 https://github.com/togetherings-org/edugame-hub "$RUNNER_TEMP/edugame-hub"
           pip install -e "$RUNNER_TEMP/edugame-hub"
           echo "EDUGAME_HUB_PATH=$RUNNER_TEMP/edugame-hub/games:$RUNNER_TEMP/edugame-hub/tests/fixtures/games" >> "$GITHUB_ENV"
           python -m playwright install --with-deps chromium
