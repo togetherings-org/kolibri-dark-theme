@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kolibri-dark-theme"
+dynamic = ["version"]
+description = "A dark theme for Kolibri, with Light, Dark or Auto (follows the device) kept with each Kolibri account."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Togetherings" }]
+keywords = ["kolibri", "dark theme", "accessibility", "offline"]
+classifiers = [
+    "Framework :: Django",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Education",
+]
+# Kolibri itself is deliberately NOT listed, so pip never replaces the Kolibri that's already installed.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/togetherings-org/kolibri-dark-theme"
+Issues = "https://github.com/togetherings-org/kolibri-dark-theme/issues"
+
+# Lets Kolibri discover the plugin, so it appears in `kolibri plugin list`.
+[project.entry-points."kolibri.plugins"]
+kolibri_dark_theme = "kolibri_dark_theme"
+
+[tool.setuptools]
+packages = ["kolibri_dark_theme", "kolibri_dark_theme.migrations"]
+
+[tool.setuptools.dynamic]
+version = { attr = "kolibri_dark_theme.__version__" }
+
+[tool.setuptools.package-data]
+kolibri_dark_theme = [
+    "build/*.json",
+    "static/kolibri_dark_theme.apply/*",
+    "static/kolibri_dark_theme.side_nav/*",
+    "static/kolibri_dark_theme.page/*",
+    "templates/kolibri_dark_theme/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
