@@ -127,13 +127,16 @@ def hover_for_tooltip(page):
     """Hover over Kolibri's info icons, then its icon buttons, until a tooltip shows."""
     for selector in [".info-icon", ".ui-icon-button", "button[aria-label]"]:
         items = page.locator(selector).locator("visible=true")
+        print("  hovering %d of %s" % (min(items.count(), 8), selector), flush=True)
         for i in range(min(items.count(), 8)):
             try:
-                items.nth(i).hover(timeout=3000)
-                page.wait_for_timeout(700)
+                items.nth(i).scroll_into_view_if_needed(timeout=3000)
+                box = items.nth(i).bounding_box()
+                page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, steps=4)
+                page.wait_for_timeout(1000)
             except Exception:
                 continue
-            if page.locator(".popper").locator("visible=true").count():
+            if page.locator(".k-tooltip, .popper").locator("visible=true").count():
                 return True
     return False
 
