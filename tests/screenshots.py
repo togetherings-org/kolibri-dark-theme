@@ -58,25 +58,26 @@ def shoot(page, base, path, out, name, errors):
             cont.first.click()
             page.wait_for_timeout(800)
     theme = page.evaluate("() => document.documentElement.getAttribute('data-kolibri-theme')")
+    page.mouse.move(1, 1)                                   # no card left raised under the pointer
+    page.wait_for_timeout(600)
     page.screenshot(path=os.path.join(out, name + ".png"), full_page=True)
     print("%s.png  theme: %s" % (name, theme), flush=True)
     return theme
 
 
-FRAME_CHECK = """() => new Promise(done => {
-  const f = document.createElement('iframe');
-  f.setAttribute('sandbox', 'allow-scripts');
-  f.srcdoc = "<script>parent.postMessage({gameSeesDark: matchMedia('(prefers-color-scheme: dark)').matches}, '*')<\\/script>";
-  window.addEventListener('message', e => done(e.data.gameSeesDark), {once: true});
-  document.body.appendChild(f);
-  setTimeout(() => done(null), 3000);
-})"""
-
-
-def frame_check(page, label):
-    """What a sandboxed game on its Auto setting sees, inside this page: dark or light."""
-    seen = page.evaluate(FRAME_CHECK)
-    print("game in a frame, %s: sees %s" % (label, {True: "dark", False: "light", None: "nothing"}[seen]), flush=True)
+def frame_check(page, base, label):
+    """What a game on its Auto setting sees, in its sandboxed frame on Edugame Hub's games page: dark or light."""
+    page.goto("about:blank")
+    page.goto(base + "en/edugame_hub/#/play/g-org.togetherings.tally")
+    try:
+        page.locator("iframe.game-frame").wait_for(timeout=30000)
+        page.wait_for_timeout(2000)
+        frame = [f for f in page.frames if "/play/" in f.url or "tally" in f.url][-1]
+        seen = frame.evaluate("() => matchMedia('(prefers-color-scheme: dark)').matches")
+    except Exception as e:
+        print("game in a frame, %s: couldn't check (%s)" % (label, str(e).splitlines()[0]), flush=True)
+        return None
+    print("game in a frame, %s: sees %s" % (label, "dark" if seen else "light"), flush=True)
     return seen
 
 
@@ -128,19 +129,14 @@ def main(base, out, mode):
             if theme != "dark":
                 problems.append("Auto with a dark device wasn't dark")
             choose(page, base, "light")
-            page.goto("about:blank")
-            page.goto(base + "en/learn/#/home")
-            page.wait_for_timeout(3000)
-            frame_check(page, "Kolibri Light on a dark device")
+            frame_check(page, base, "Kolibri Light on a dark device")
             ctx.close()
             ctx = browser.new_context(viewport=SIZES["computer"], color_scheme="light")
             page = ctx.new_page()
             sign_in(page, base, "learner", "learner123")
             choose(page, base, "dark")
-            page.goto("about:blank")
-            page.goto(base + "en/learn/#/home")
-            page.wait_for_timeout(3000)
-            frame_check(page, "Kolibri Dark on a light device")
+            frame_check(page, base, "Kolibri Dark on a light device")
+            page.screenshot(path=os.path.join(out, "dark-game-tally-learner-computer.png"))
             ctx.close()
             # A guest on the sign-in page, device dark (Auto), and Kolibri's loading screen as it first appears
             ctx = browser.new_context(viewport=SIZES["phone"], color_scheme="dark")
