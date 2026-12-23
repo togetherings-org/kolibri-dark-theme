@@ -157,7 +157,7 @@ def extra_screens(page, base, who, size_name, out, leftovers, errors):
         else:
             print("  no Generate log button: no date picker shot", flush=True)
         if size_name == "computer":
-            shoot(page, base, "en/facility/#/classes", out, "dark-tooltip-admin-computer", errors)
+            shoot(page, base, "en/facility/#/users", out, "dark-tooltip-admin-computer", errors)
             if hover_for_tooltip(page):
                 page.screenshot(path=os.path.join(out, "dark-tooltip-admin-computer.png"))
                 print("  tooltip shown", flush=True)

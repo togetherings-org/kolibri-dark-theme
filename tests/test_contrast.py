@@ -56,6 +56,10 @@ TEXT_PAIRS += [
     ("round icon button", T["annotation"], "its background", GREY["v_200"]),
     ("Device page's warning", c.TEXT, "its background", c.WARNING_SOLID),
     ("Android bottom bar text", c.TEXT, "the bar", c.APP_BAR),
+    ("a drop-down list's chosen value", c.TEXT, "text field", c.FIELD),
+    ("a field's placeholder", T["annotation"], "text field", c.FIELD),
+    ("user-type badge", T["textInverted"], "the badge", T["annotation"]),
+    ("menu item", c.TEXT, "menu item under the pointer", GREY["v_200"]),
 ] + [
     ("%s alert text" % kind, c.TEXT, "%s tint" % kind, over(a["tint"], 0.12, c.SURFACE)) for kind, a in c.ALERT.items()
 ] + [

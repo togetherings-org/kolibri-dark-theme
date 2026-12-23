@@ -148,6 +148,20 @@ def _rules():
          ".ui-textbox.is-invalid:not(.is-disabled) .ui-textbox-feedback-text,"
          ".ui-select.is-invalid:not(.is-disabled) .ui-select-label-text", "color:%s" % t["error"]),
         (".ui-select-option.is-disabled", "color:%s" % g["v_400"]),
+        # What's typed or chosen in them, and their placeholders, which Kolibri writes in translucent black
+        (".ui-textbox-input,.ui-textbox-textarea,.ui-select-display,.ui-select-options", "color:%s" % TEXT),
+        (".ui-textbox-input::placeholder,.ui-textbox-textarea::placeholder,.ui-select-display-value.is-placeholder,"
+         ".ui-select-option-checkbox", "color:%s" % t["annotation"]),
+        (".ui-textbox.is-disabled .ui-textbox-label,.ui-textbox.is-disabled .ui-textbox-textarea,"
+         ".ui-select.is-disabled .ui-select-display,.ui-select.is-disabled .ui-select-display-value.is-placeholder,"
+         ".ui-select.is-disabled .ui-select-dropdown-button", "color:%s" % t["textDisabled"]),
+        (".ui-select:hover:not(.is-disabled):not(.is-active) .ui-select-dropdown-button", "color:%s!important" % TEXT),
+        (".ui-select-disabled", "border-bottom-color:%s" % g["v_400"]),
+        (".ui-select-option.is-highlighted:not(.is-disabled),.ui-select-option:hover:not(.is-disabled),"
+         ".ui-autocomplete-suggestion.is-highlighted", "background-color:%s" % g["v_200"]),
+        (".fieldset-label[data-v-1200d4f0]", "color:%s" % t["annotation"]),
+        # The user-type badges in user lists (Super admin, Facility coach)
+        (".role-badge", "background-color:%s!important;color:%s!important" % (t["annotation"], t["textInverted"])),
         # Menus and pop-ups
         (".ui-menu,.ui-popover-theme,.k-toolbar--type-default", "background-color:%s;border-color:%s" % (SURFACE, t["fineLine"])),
         (".ui-menu-option:not(.is-divider):hover:not(.is-disabled),"
@@ -155,10 +169,29 @@ def _rules():
         (".ui-menu-option:not(.is-divider).is-disabled,"
          ".ui-menu-option:not(.is-divider).is-disabled .ui-menu-option-secondary-text", "color:%s" % g["v_400"]),
         (".ui-menu-option-icon", "color:%s" % t["annotation"]),
+        (".ui-menu-option:not(.is-divider)", "color:%s" % TEXT),
+        (".ui-menu-option-secondary-text", "color:%s" % t["annotation"]),
+        # Toolbars and close buttons
+        (".k-toolbar:not(.is-raised).k-toolbar--type-default", "border-bottom-color:%s" % t["fineLine"]),
+        (".k-toolbar--text-color-black", "color:%s" % TEXT),
+        (".k-toolbar--text-color-black .k-toolbar__body", "border-left-color:%s" % t["fineLine"]),
+        (".ui-close-button--color-black", "color:%s" % t["annotation"]),
+        (".ui-close-button--color-black:hover:not(.is-disabled) .ui-close-button__icon", "color:%s" % TEXT),
+        (".ui-close-button:hover:not(.is-disabled)", "background-color:rgba(255,255,255,.1)"),
+        (".ui-close-button__focus-ring", "background-color:rgba(255,255,255,.16)"),
         # Round icon buttons
         (".ui-icon-button--color-black,.ui-icon-button--type-secondary.ui-icon-button--color-default",
          "color:%s" % t["annotation"]),
-        (".ui-icon-button--type-primary.ui-icon-button--color-default", "background-color:%s" % g["v_200"]),
+        (".ui-icon-button--type-primary.ui-icon-button--color-default", "background-color:%s;color:%s" % (g["v_200"], TEXT)),
+        (".ui-icon-button--color-black.has-dropdown-open,.ui-icon-button--color-black:hover:not(.is-disabled),"
+         ".ui-icon-button--type-secondary.ui-icon-button--color-default.has-dropdown-open,"
+         ".ui-icon-button--type-secondary.ui-icon-button--color-default:hover:not(.is-disabled)",
+         "background-color:rgba(255,255,255,.1)"),
+        (".ui-icon-button--type-secondary.ui-icon-button--color-default.has-dropdown-open,"
+         ".ui-icon-button--type-secondary.ui-icon-button--color-default:hover:not(.is-disabled)", "color:%s" % TEXT),
+        (".ui-icon-button--color-black .ui-icon-button-focus-ring,"
+         ".ui-icon-button--type-secondary.ui-icon-button--color-default .ui-icon-button-focus-ring",
+         "background-color:rgba(255,255,255,.16)"),
         (".ui-icon-button--type-primary.ui-icon-button--color-default.has-dropdown-open,"
          ".ui-icon-button--type-primary.ui-icon-button--color-default.has-focus-ring:focus,"
          "body[modality=keyboard] .ui-icon-button--type-primary.ui-icon-button--color-default:focus",
