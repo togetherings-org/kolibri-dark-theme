@@ -62,6 +62,23 @@ def shoot(page, base, path, out, name, errors):
     return theme
 
 
+FRAME_CHECK = """() => new Promise(done => {
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-scripts');
+  f.srcdoc = "<script>parent.postMessage({gameSeesDark: matchMedia('(prefers-color-scheme: dark)').matches}, '*')<\\/script>";
+  window.addEventListener('message', e => done(e.data.gameSeesDark), {once: true});
+  document.body.appendChild(f);
+  setTimeout(() => done(null), 3000);
+})"""
+
+
+def frame_check(page, label):
+    """What a sandboxed game on its Auto setting sees, inside this page: dark or light."""
+    seen = page.evaluate(FRAME_CHECK)
+    print("game in a frame, %s: sees %s" % (label, {True: "dark", False: "light", None: "nothing"}[seen]), flush=True)
+    return seen
+
+
 def open_menu(page):
     try:
         page.get_by_role("button", name=re.compile("menu|navigation", re.I)).locator("visible=true").first.click(timeout=8000)
@@ -109,6 +126,18 @@ def main(base, out, mode):
             theme = shoot(page, base, "en/learn/#/home", out, "auto-device-dark-learn-home-learner-computer", [])
             if theme != "dark":
                 problems.append("Auto with a dark device wasn't dark")
+            choose(page, base, "light")
+            page.goto(base + "en/learn/#/home")
+            page.wait_for_timeout(3000)
+            frame_check(page, "Kolibri Light on a dark device")
+            ctx.close()
+            ctx = browser.new_context(viewport=SIZES["computer"], color_scheme="light")
+            page = ctx.new_page()
+            sign_in(page, base, "learner", "learner123")
+            choose(page, base, "dark")
+            page.goto(base + "en/learn/#/home")
+            page.wait_for_timeout(3000)
+            frame_check(page, "Kolibri Dark on a light device")
             ctx.close()
             # A guest on the sign-in page, device dark (Auto), and Kolibri's loading screen as it first appears
             ctx = browser.new_context(viewport=SIZES["phone"], color_scheme="dark")

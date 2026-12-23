@@ -107,7 +107,10 @@ DARK = {
 def head_css():
     """Before Kolibri draws anything: a dark page and loading screen, and the parts of Kolibri's own stylesheet
     that it writes once with its light colours (the page and text colour, and text selection)."""
+    # color-scheme also tells framed pages (games, HTML5 apps) which theme Kolibri shows: in browsers that pass it on,
+    # a game on its Auto setting follows Kolibri's theme rather than the device's.
     return (
+        "html[data-kolibri-theme=light]{color-scheme:light}"
         "html[data-kolibri-theme=dark]{color-scheme:dark;background:%(page)s}"
         "html[data-kolibri-theme=dark] body{background-color:%(page)s!important;color:%(text)s!important}"
         "html[data-kolibri-theme=dark] ::selection{background:%(selection)s}"
