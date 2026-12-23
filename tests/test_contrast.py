@@ -32,7 +32,10 @@ TEXT_PAIRS = [(t, T[t], name, bg) for t in TEXT_TOKENS for name, bg in BACKGROUN
     ("text", T["text"], "blue tint (selected rows)", B["primary"]["v_100"]),
     ("text", T["text"], "yellow tint", B["secondary"]["v_100"]),
     ("snackbar text", T["textInverted"], "snackbar (text colour)", T["text"]),
+    ("app bar tab under the pointer", c.APP_BAR_CONFIG["textColor"], "its hover", B["secondary"]["v_600"]),
     ("grey text v_700", GREY["v_700"], "surface", c.SURFACE),
+    ("typed text", T["text"], "text field", c.FIELD),
+    ("text field label", T["annotation"], "text field", c.FIELD),
     ("grey text v_800", GREY["v_800"], "surface", c.SURFACE),
 ]
 

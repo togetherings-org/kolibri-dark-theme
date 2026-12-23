@@ -27,6 +27,17 @@
     });
   }
 
+  function isWhite(c) {
+    return typeof c === "string" && /^(white|#fff|#ffffff)$/i.test(c.trim());
+  }
+
+  function isLight(hex) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!m) return false;
+    var rgb = [m[1], m[2], m[3]].map(function (h) { return parseInt(h, 16) / 255; });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 0.3;
+  }
+
   try {
     var Vue = mod("vue");
     var proto = Vue && Vue.prototype;
@@ -38,6 +49,17 @@
     paint(proto.$themeTokens, dark.tokens);
     paint(proto.$themePalette, dark.palette);
     paint(proto.$themeBrand, dark.brand);
+    // Kolibri's primary buttons have fixed white text on the primary colour. The dark theme's primary colour is a
+    // light blue (so it can also be the colour of links on dark backgrounds), so their text becomes near-black.
+    var computedClass = proto.$computedClass;
+    if (typeof computedClass === "function") {
+      proto.$computedClass = function (style) {
+        if (style && isWhite(style.color) && style.backgroundColor && isLight(style.backgroundColor)) {
+          style = Object.assign({}, style, { color: dark.tokens.textInverted, svg: { fill: dark.tokens.textInverted } });
+        }
+        return computedClass.call(this, style);
+      };
+    }
     var themeConfig = mod("kolibri/styles/themeConfig");
     if (themeConfig && themeConfig.appBar) paint(themeConfig.appBar, dark.appBar);
     document.documentElement.classList.add("kolibri-dark");

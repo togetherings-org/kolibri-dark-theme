@@ -13,6 +13,7 @@ PAGE = "#15181C"  # behind everything (Kolibri's light: grey v_100, #F5F5F5)
 SURFACE = "#23272E"  # cards, menus, dialogs (light: white)
 TEXT = "#ECEFF3"
 APP_BAR = "#2B3038"  # light: yellow #FFD533
+FIELD = "#2B3038"  # text fields and drop-down lists (light: #F5F5F5)
 
 TOKENS = {
     "primary": "#8EA4F9",
@@ -84,7 +85,8 @@ BRAND = {
         "v_300": "#FFE066",
         "v_400": "#FFD533",
         "v_500": "#FFCB00",
-        "v_600": "#FFD533",
+        # Kolibri uses this shade only behind app bar tabs under the pointer: on the dark app bar, a lighter grey.
+        "v_600": "#3A4049",
     },
 }
 
@@ -114,4 +116,14 @@ def head_css():
         "html[data-kolibri-theme=dark]{color-scheme:dark;background:%(page)s}"
         "html[data-kolibri-theme=dark] body{background-color:%(page)s!important;color:%(text)s!important}"
         "html[data-kolibri-theme=dark] ::selection{background:%(selection)s}"
-    ) % {"page": PAGE, "text": TEXT, "selection": BRAND["secondary"]["v_200"]}
+        # Kolibri's yellow, under the open tab in the app bar
+        "html[data-kolibri-theme=dark] .list-item-navigation .router-link-active{border-bottom-color:%(highlight)s}"
+        # Parts of Kolibri's stylesheet with fixed light colours that people type in or choose from: text fields,
+        # drop-down lists, menus and pop-ups (the rest are listed in the README)
+        "html[data-kolibri-theme=dark] .ui-textbox-label,html[data-kolibri-theme=dark] .ui-select{background:%(field)s}"
+        "html[data-kolibri-theme=dark] .ui-menu,html[data-kolibri-theme=dark] .ui-popover-theme,"
+        "html[data-kolibri-theme=dark] .k-toolbar--type-default{background-color:%(surface)s;border-color:%(line)s}"
+        "html[data-kolibri-theme=dark] .ui-menu-option:not(.is-divider):hover:not(.is-disabled),"
+        "html[data-kolibri-theme=dark] .ui-menu-option:not(.is-divider):focus:not(.is-disabled){background-color:%(hover)s}"
+    ) % {"page": PAGE, "text": TEXT, "selection": BRAND["secondary"]["v_200"], "highlight": HIGHLIGHT,
+         "field": FIELD, "surface": SURFACE, "line": TOKENS["fineLine"], "hover": PALETTE["grey"]["v_200"]}
