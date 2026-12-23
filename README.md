@@ -1,2 +1,59 @@
 # kolibri-dark-theme
 A dark theme for Kolibri, along with a setting to choose light, dark, or auto (matches device) per account.
+
+It's a Kolibri plugin. **Theme** appears in the account part of Kolibri's side menu, beside Profile and Change
+language, with three choices:
+
+- **Auto** (the default): light or dark, following the device's setting.
+- **Light**: Kolibri as it looks without the plugin.
+- **Dark**: light text on dark backgrounds, close to Kolibri's own look, with Kolibri's yellow highlights.
+
+Each person's choice is kept with their Kolibri account on that device. A guest's choice, and the sign-in page's, is
+kept in their browser (Auto until they choose).
+
+## Install
+
+Into the same Python as Kolibri (Kolibri 0.19):
+
+```
+pip install https://github.com/togetherings-org/kolibri-dark-theme/archive/refs/heads/main.zip
+kolibri plugin enable kolibri_dark_theme
+kolibri manage migrate
+```
+
+Then restart Kolibri. To turn it off: `kolibri plugin disable kolibri_dark_theme`, and Kolibri is light again.
+
+## How it works
+
+- **No flash of the wrong theme:** every page's head loads a small script from the plugin, which knows who is signed in
+  and what they chose. It works out Light or Dark (Auto asks the device) and marks `<html data-kolibri-theme>`, so the
+  page and Kolibri's loading screen are dark from the first frame.
+- **Kolibri's own colours:** right after Kolibri's core script, `apply.js` changes the colours that Kolibri's screens
+  read (its theme tokens, palette, brand colours and app bar) before any screen is drawn. Kolibri 0.19 reads them once
+  per page, so choosing another theme reloads the page, and Auto reloads when the device changes.
+- **Colours:** [`colours.py`](kolibri_dark_theme/colours.py), measured by `tests/test_contrast.py` against
+  [Edugame Kit's rules](https://github.com/togetherings-org/edugame-kit/blob/main/docs/ACCESSIBILITY.md): text at
+  least 4.5:1 against what's behind it, and the edges of things to press and highlights at least 3:1. There's no
+  separate high-contrast mode.
+- **Edugame Hub** follows Kolibri's theme inside Kolibri. **Games** in their frames (and HTML5 apps) still follow the
+  device's setting when they're on Auto: the screenshots check measures what a game sees.
+
+The scripts are hand-written, with the build-info files Kolibri looks for, so there's no build step. If a future
+Kolibri changes how any of this works, they do nothing and Kolibri stays light.
+
+## Checks
+
+`python -m pytest tests` measures the colours. The Checks workflow also runs a real Kolibri with a learner, a coach
+and an administrator, takes screenshots of the main screens in Dark and Light at computer and phone widths, and checks
+that Light looks the same as Kolibri without the plugin.
+
+## Not dark yet
+
+Parts of Kolibri with fixed light colours of their own, which the plugin doesn't change yet: the date picker
+(`.calendar`), tooltips (`.popper`, onboarding tours), alerts (`.alert`), the switch's thumb, the Android app's bottom
+bar, the sort arrows in table headings, and content shown in frames (HTML5 apps, PDFs, video players) that doesn't
+follow `color-scheme`.
+
+## Licence
+
+MIT.
