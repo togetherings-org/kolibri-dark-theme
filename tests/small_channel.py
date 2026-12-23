@@ -8,7 +8,8 @@ import urllib.request
 LIST = "https://studio.learningequality.org/api/public/v1/channels?keyword=&language=en"
 MAX_BYTES = 40 * 1024 * 1024
 
-with urllib.request.urlopen(LIST, timeout=60) as r:
+request = urllib.request.Request(LIST, headers={"User-Agent": "kolibri-dark-theme-ci", "Accept": "application/json"})
+with urllib.request.urlopen(request, timeout=60) as r:
     channels = json.load(r)
 print("%d public channels; fields: %s" % (len(channels), sorted(channels[0].keys()) if channels else []))
 sized = [c for c in channels if c.get("published_size") and c.get("total_resource_count")]

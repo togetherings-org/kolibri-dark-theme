@@ -49,6 +49,7 @@ def choose(page, base, choice):
 
 
 def shoot(page, base, path, out, name, errors):
+    page.goto("about:blank")                                # so the page loads afresh, even at the same address
     page.goto(base + path)
     page.wait_for_timeout(4500)
     for _ in range(2):                                      # Kolibri's first-visit welcome dialogs
@@ -127,6 +128,7 @@ def main(base, out, mode):
             if theme != "dark":
                 problems.append("Auto with a dark device wasn't dark")
             choose(page, base, "light")
+            page.goto("about:blank")
             page.goto(base + "en/learn/#/home")
             page.wait_for_timeout(3000)
             frame_check(page, "Kolibri Light on a dark device")
@@ -135,6 +137,7 @@ def main(base, out, mode):
             page = ctx.new_page()
             sign_in(page, base, "learner", "learner123")
             choose(page, base, "dark")
+            page.goto("about:blank")
             page.goto(base + "en/learn/#/home")
             page.wait_for_timeout(3000)
             frame_check(page, "Kolibri Dark on a light device")
