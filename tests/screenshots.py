@@ -67,7 +67,9 @@ def shoot(page, base, path, out, name, errors):
 
 LIGHT_SCAN = """() => {
   // Large, nearly white or pale grey backgrounds left on a dark screen. Coloured ones (Kolibri's blue and yellow
-  // buttons and highlights) are meant, and so are pictures and framed content.
+  // buttons and highlights) are meant, and so are pictures and framed content, and the parts Kolibri draws in
+  // reverse on purpose: tooltips and snackbars in the text colour, badges in the annotation colour.
+  const meant = ['rgb(236, 239, 243)', 'rgb(174, 182, 193)'];
   const out = {};
   for (const el of document.querySelectorAll('body *')) {
     const r = el.getBoundingClientRect();
@@ -76,7 +78,7 @@ LIGHT_SCAN = """() => {
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
     const m = /rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)/.exec(cs.backgroundColor);
-    if (!m || (m[4] !== undefined && +m[4] < 0.5)) continue;
+    if (!m || (m[4] !== undefined && +m[4] < 0.5) || meant.includes(cs.backgroundColor)) continue;
     const [R, G, B] = [+m[1], +m[2], +m[3]];
     if ((0.2126 * R + 0.7152 * G + 0.0722 * B) / 255 < 0.6 || Math.max(R, G, B) - Math.min(R, G, B) > 40) continue;
     const cls = typeof el.className === 'string' ? el.className.trim().split(/\\s+/).filter(Boolean).slice(0, 2) : [];
