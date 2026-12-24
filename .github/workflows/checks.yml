@@ -11,8 +11,8 @@ jobs:
     name: Contrast of the dark colours
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install pytest
@@ -27,8 +27,8 @@ jobs:
       KOLIBRI_HOME: ${{ github.workspace }}/.kolibri-home
       KOLIBRI_RUN_MODE: ci
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install Kolibri, this plugin, Edugame Hub and a browser
@@ -81,7 +81,7 @@ jobs:
       - name: Kolibri's log
         if: failure()
         run: tail -n 80 "$KOLIBRI_HOME/logs/kolibri.txt" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
