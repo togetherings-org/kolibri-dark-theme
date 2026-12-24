@@ -5,7 +5,7 @@ Screenshots of Kolibri's main screens with this plugin, in a running Kolibri (th
 
 MODE "plugin": each account (learner, coach, admin) chooses Dark through the plugin's API, and every screen is
 photographed at a computer's and a phone's width, and the top bars of pages that open over others (channels, folders,
-Coach's passwords) are measured; then Light, for comparing with Kolibri without the plugin; then
+Coach's passwords) are measured; then Light, with tidy channel cards off, for comparing with Kolibri without the plugin; then
 Auto with the browser set to dark; then the sign-in page as a guest, and Kolibri's loading screen.
 MODE "plain": the same Light screens, with the plugin turned off, to compare with.
 
@@ -47,8 +47,9 @@ def sign_in(page, base, username, password):
         raise SystemExit("couldn't sign in as %s: %s" % (username, r.status))
 
 
-def choose(page, base, choice):
-    r = page.request.post(base + "kolibri_dark_theme/api/theme", data={"choice": choice},
+def choose(page, base, choice, tidy_cards=None):
+    choices = {"choice": choice} if tidy_cards is None else {"choice": choice, "tidyCards": tidy_cards}
+    r = page.request.post(base + "kolibri_dark_theme/api/theme", data=choices,
                           headers={"X-CSRFToken": csrf(page), "Referer": base})
     if not r.ok:
         raise SystemExit("couldn't choose %s: %s %s" % (choice, r.status, r.text()[:200]))
@@ -315,7 +316,7 @@ def main(base, out, mode):
                     page.wait_for_timeout(4000)
                     open_menu(page)
                     page.screenshot(path=os.path.join(out, "dark-menu-%s-%s.png" % (who, size_name)))
-                    choose(page, base, "light")
+                    choose(page, base, "light", tidy_cards=False)   # as Kolibri is without the plugin
                 for name in LIGHT[who]:
                     path = dict(screens).get(name)
                     if not path:                            # no channel on the test device

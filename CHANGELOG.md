@@ -2,6 +2,9 @@
 
 ## 0.1.2
 
+- Channel cards on Library and Home are tidier, in Light and Dark: they're only as tall as what's in them, and the text is
+  centred on the logo. The count of coach resources is under the logo. A new checkbox on the Theme page, **Tidy channel
+  cards**, turns this off. It's on by default, also for people who had already chosen a theme.
 - In Dark, the top bar of a channel, a folder, and other pages with a close or back button is dark, with a light title
   and button. It was light, with a white title that could hardly be read.
 

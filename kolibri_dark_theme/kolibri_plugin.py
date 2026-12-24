@@ -8,6 +8,8 @@ How a page gets its theme, in order:
 2. Right after Kolibri's own core script (ThemeApply, static/kolibri_dark_theme.apply/apply.js): for Dark, it changes
    Kolibri's colours (theme tokens, palette and brand colours, and the app bar's) before any screen is drawn.
    Kolibri 0.19 reads its colours once, when a page loads, so changing the theme reloads the page.
+   The tidy channel cards on Library and Home (cards.py) are part of that small stylesheet, and the same script turns
+   them on, in Light and Dark.
 3. "Theme" in the account part of Kolibri's side menu (ThemeNavItem) opens the page to choose (ThemePage).
 
 These scripts are hand-written, with the build-info files Kolibri looks for in build/, so there's no build step.
@@ -20,7 +22,7 @@ from kolibri.core.webpack.hooks import WebpackBundleHook
 from kolibri.plugins import KolibriPluginBase
 from kolibri.plugins.hooks import register_hook
 
-from . import colours
+from . import cards, colours
 
 
 class KolibriDarkTheme(KolibriPluginBase):
@@ -47,7 +49,7 @@ class ThemeHead(FrontEndBaseHeadHook):
         if not script:
             return ""
         return mark_safe(
-            "<style>%s</style>\n<script src=\"%s\"></script>" % (colours.head_css(), script)
+            "<style>%s</style>\n<script src=\"%s\"></script>" % (colours.head_css() + cards.css(), script)
         )
 
 
