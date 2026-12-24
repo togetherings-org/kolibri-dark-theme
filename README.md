@@ -1,5 +1,8 @@
-# kolibri-dark-theme
+# Kolibri dark theme
+
 A dark theme for Kolibri, along with a setting to choose light, dark, or auto (matches device) per account.
+
+[What's next](https://faya.games/plans/#kolibri-dark-theme)
 
 It's a Kolibri plugin. **Theme** appears in the account part of Kolibri's side menu, beside Profile and Change
 language, with three choices:
@@ -60,4 +63,8 @@ that Light looks the same as Kolibri without the plugin.
 
 ## Licence
 
-MIT.
+[MIT](LICENSE).
+
+---
+
+Made by [Togetherings](https://github.com/togetherings-org) for [Faya Spot](https://github.com/togetherings-org/faya-spot).
