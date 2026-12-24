@@ -16,10 +16,11 @@ kept in their browser (Auto until they choose).
 
 ## Install
 
-Into the same Python as Kolibri (Kolibri 0.19):
+Download the `.whl` file from the [latest release](https://github.com/togetherings-org/kolibri-dark-theme/releases/latest),
+then install it into the same Python as Kolibri (Kolibri 0.19):
 
 ```
-pip install https://github.com/togetherings-org/kolibri-dark-theme/archive/refs/heads/main.zip
+pip install kolibri_dark_theme-*.whl
 kolibri plugin enable kolibri_dark_theme
 kolibri manage migrate
 ```
@@ -48,7 +49,9 @@ Kolibri changes how any of this works, they do nothing and Kolibri stays light.
 
 `python -m pytest tests` measures the colours. The Checks workflow also runs a real Kolibri with a learner, a coach
 and an administrator, takes screenshots of the main screens in Dark and Light at computer and phone widths, and checks
-that Light looks the same as Kolibri without the plugin.
+that Light looks the same as Kolibri without the plugin. It also builds the file for releases and installs it.
+
+Publishing a release attaches that file to it (`tools/build_release.sh`, run by the Release workflow).
 
 ## What stays as it is
 
