@@ -67,4 +67,6 @@ that Light looks the same as Kolibri without the plugin.
 
 ---
 
+Not made or endorsed by Learning Equality. Kolibri is their registered trademark.
+
 Made by [Togetherings](https://github.com/togetherings-org) for [Faya Spot](https://github.com/togetherings-org/faya-spot).
