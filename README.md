@@ -1,4 +1,4 @@
-# Kolibri dark theme
+# <img src="icon.svg" alt="" width="32" height="32"> Kolibri dark theme
 
 A dark theme for Kolibri, along with a setting to choose light, dark, or auto (matches device) per account.
 
@@ -66,5 +66,7 @@ that Light looks the same as Kolibri without the plugin.
 [MIT](LICENSE).
 
 ---
+
+Not made or endorsed by Learning Equality. Kolibri is their registered trademark.
 
 Made by [Togetherings](https://github.com/togetherings-org) for [Faya Spot](https://github.com/togetherings-org/faya-spot).
