@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- In Dark, the top bar of a channel, a folder, and other pages with a close or back button is dark, with a light title
+  and button. It was light, with a white title that could hardly be read.
+
 ## 0.1.1
 
 - Releases have the plugin attached as one file to install (`.whl`), with its checksum in `SHA256SUMS`, so a Faya Spot

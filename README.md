@@ -48,8 +48,9 @@ Kolibri changes how any of this works, they do nothing and Kolibri stays light.
 ## Checks
 
 `python -m pytest tests` measures the colours. The Checks workflow also runs a real Kolibri with a learner, a coach
-and an administrator, takes screenshots of the main screens in Dark and Light at computer and phone widths, and checks
-that Light looks the same as Kolibri without the plugin. It also builds the file for releases and installs it.
+and an administrator, takes screenshots of the main screens, a channel, and a folder in Dark and Light at computer and
+phone widths, measures the dark top bars of pages with a close or back button, and checks that Light looks the same as
+Kolibri without the plugin. It also builds the file for releases and installs it.
 
 Publishing a release attaches that file to it (`tools/build_release.sh`, run by the Release workflow).
 
