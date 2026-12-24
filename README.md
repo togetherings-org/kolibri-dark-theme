@@ -1,4 +1,4 @@
-# Kolibri dark theme
+# <img src="icon.svg" alt="" width="32" height="32"> Kolibri dark theme
 
 A dark theme for Kolibri, along with a setting to choose light, dark, or auto (matches device) per account.
 

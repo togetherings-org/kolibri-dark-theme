@@ -4,3 +4,5 @@
 
 The first version, for Kolibri 0.19: a dark theme for all of Kolibri, with a choice of Light, Dark, or Auto (follows the
 device) that's kept with each person's account.
+
+- An icon: a moon over an open book. It's our own drawing, and doesn't use Kolibri's logo.
