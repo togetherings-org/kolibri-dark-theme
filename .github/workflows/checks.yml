@@ -18,6 +18,33 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest -q tests
 
+  package:
+    name: The file for releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install build
+      - run: bash tools/build_release.sh
+      - name: It installs, and Kolibri turns it on
+        env:
+          KOLIBRI_HOME: ${{ runner.temp }}/kolibri-home
+          KOLIBRI_RUN_MODE: ci
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          pip install kolibri dist/*.whl
+          # From another folder, so Python finds the installed plugin and not this checkout.
+          cd "$RUNNER_TEMP"
+          python -c 'import kolibri_dark_theme as k; print(k.__file__); assert "site-packages" in k.__file__'
+          kolibri plugin enable kolibri_dark_theme
+          kolibri manage migrate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin
+          path: dist
+
   kolibri:
     name: Real Kolibri, with screenshots
     runs-on: ubuntu-latest
@@ -92,7 +119,7 @@ jobs:
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [contrast, kolibri]
+    needs: [contrast, package, kolibri]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed
