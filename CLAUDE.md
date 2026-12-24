@@ -2,8 +2,11 @@
 
 - Kolibri dark theme is a plugin for Kolibri, separate from Edugame Hub. README.md says how it works.
 - **Never change Kolibri's own files,** or send anything to Learning Equality's repositories without the owner's permission.
-- **Light must look the same as Kolibri without the plugin,** and if a future Kolibri works differently, the plugin does
-  nothing. The Checks workflow compares the two.
+- **Light with tidy channel cards off must look the same as Kolibri without the plugin,** and if a future Kolibri works
+  differently, the plugin does nothing. The Checks workflow compares the two. Tidy channel cards are on by default, so
+  Library's and Home's cards do differ in Light: the owner chose that. Nothing else may.
+- Tidy channel cards are in `kolibri_dark_theme/cards.py`. The Checks workflow measures them from a small phone to a wide
+  screen (`tests/channel_cards.py`). Leave the Device page's Channels tab and Coach as Kolibri has them.
 - Colours are in `kolibri_dark_theme/colours.py`: text at least 4.5:1 against what's behind it, and the edges of things to
   press at least 3:1. `python -m pytest tests` measures them.
 - The scripts are written by hand, with no build step.

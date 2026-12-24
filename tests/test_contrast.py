@@ -27,6 +27,8 @@ TEXT_TOKENS = ["text", "annotation", "primary", "primaryDark", "link", "error", 
 
 TEXT_PAIRS = [(t, T[t], name, bg) for t in TEXT_TOKENS for name, bg in BACKGROUNDS.items()] + [
     ("app bar text", c.APP_BAR_CONFIG["textColor"], "app bar", c.APP_BAR),
+    ("a channel's top bar: title and button", c.TOP_BAR["text"], "the bar", c.TOP_BAR["background"]),
+    ("a channel's top bar: button under the pointer", c.TOP_BAR["text"], "its hover", c.TOP_BAR["hover"]),
     ("button text", T["textInverted"], "primary button", T["primary"]),
     ("active menu item", T["primaryDark"], "its highlight", GREY["v_200"]),
     ("text", T["text"], "blue tint (selected rows)", B["primary"]["v_100"]),
@@ -70,6 +72,7 @@ EDGE_PAIRS = [
     ("open tab's line", c.HIGHLIGHT, "app bar", c.APP_BAR),
     ("focus outline", T["focusOutline"], "page", c.PAGE),
     ("focus outline", T["focusOutline"], "surface", c.SURFACE),
+    ("focus outline", T["focusOutline"], "a channel's top bar", c.TOP_BAR["background"]),
     ("primary button", T["primary"], "surface", c.SURFACE),
     ("yellow highlight", T["secondary"], "surface", c.SURFACE),
     ("progress, mastered", T["mastered"], "surface", c.SURFACE),

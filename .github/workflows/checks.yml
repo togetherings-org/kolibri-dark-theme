@@ -115,11 +115,56 @@ jobs:
           path: shots
           if-no-files-found: ignore
 
+  cards:
+    name: Tidy channel cards, at every size
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      KOLIBRI_HOME: ${{ github.workspace }}/.kolibri-home
+      KOLIBRI_RUN_MODE: ci
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Kolibri, this plugin and a browser
+        run: |
+          pip install kolibri playwright pillow
+          pip install -e .
+          python -m playwright install --with-deps chromium
+      - name: A test device with a learner, a coach, an administrator and made-up channels
+        run: |
+          kolibri plugin enable kolibri_dark_theme
+          kolibri manage migrate
+          kolibri manage provisiondevice --facility "Test School" --preset formal --superusername admin --superuserpassword admin123 --language_id en --noinput
+          kolibri manage shell -c "
+          from kolibri.core.auth.models import Facility, FacilityUser
+          from tests.card_channels import make
+          f = Facility.get_default_facility()
+          FacilityUser.objects.create_user('learner', facility=f, password='learner123', full_name='Fatu Kamara')
+          f.add_coach(FacilityUser.objects.create_user('coach', facility=f, password='coach123', full_name='Mariama Sesay'))
+          make()
+          "
+      - name: Measure the cards, and take pictures of them
+        run: |
+          kolibri start --port 8080
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 2; done
+          python -m tests.channel_cards http://127.0.0.1:8080/ shots
+          kolibri stop
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: channel-cards
+          path: shots
+          if-no-files-found: ignore
+
   # The name the "Protect main" ruleset asks for: it passes only when every job above passed. Add new jobs to "needs".
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [contrast, package, kolibri]
+    needs: [contrast, package, kolibri, cards]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed

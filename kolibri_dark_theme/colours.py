@@ -106,6 +106,11 @@ DARK = {
 }
 
 
+# The top bar of pages that open over others, with a close or back button: channels, folders, Coach's passwords.
+# Kolibri draws it in its black with white text, but its black is the dark theme's light text colour (PALETTE), so the
+# bar gets the app bar's colours instead.
+TOP_BAR = {"background": APP_BAR, "text": TEXT, "hover": PALETTE["grey"]["v_300"]}
+
 # Raised parts over cards: tooltips and Kolibri's onboarding tours.
 RAISED = "#2B3038"
 
@@ -171,6 +176,15 @@ def _rules():
         (".ui-menu-option-icon", "color:%s" % t["annotation"]),
         (".ui-menu-option:not(.is-divider)", "color:%s" % TEXT),
         (".ui-menu-option-secondary-text", "color:%s" % t["annotation"]),
+        # The top bar of pages that open over others (ImmersiveToolbar): the only clear toolbar with white text. Its
+        # colours are inline, so these need !important.
+        (".k-toolbar--type-clear.k-toolbar--text-color-white",
+         "background-color:%s!important;color:%s" % (TOP_BAR["background"], TOP_BAR["text"])),
+        (".k-toolbar--type-clear.k-toolbar--text-color-white .k-toolbar-nav-icon .link",
+         "background-color:%s!important" % TOP_BAR["background"]),
+        (".k-toolbar--type-clear.k-toolbar--text-color-white .k-toolbar-nav-icon .link:hover",
+         "background-color:%s!important" % TOP_BAR["hover"]),
+        (".k-toolbar--type-clear.k-toolbar--text-color-white .k-toolbar-nav-icon svg", "fill:%s!important" % TOP_BAR["text"]),
         # Toolbars and close buttons
         (".k-toolbar:not(.is-raised).k-toolbar--type-default", "border-bottom-color:%s" % t["fineLine"]),
         (".k-toolbar--text-color-black", "color:%s" % TEXT),
