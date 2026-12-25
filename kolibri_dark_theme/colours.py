@@ -185,6 +185,8 @@ def _rules():
         (".k-toolbar--type-clear.k-toolbar--text-color-white .k-toolbar-nav-icon .link:hover",
          "background-color:%s!important" % TOP_BAR["hover"]),
         (".k-toolbar--type-clear.k-toolbar--text-color-white .k-toolbar-nav-icon svg", "fill:%s!important" % TOP_BAR["text"]),
+        # The area around a PDF's pages, which Kolibri draws in its text colour (inline, so it needs !important)
+        (".pdf-viewer", "background-color:%s!important" % PAGE),
         # Toolbars and close buttons
         (".k-toolbar:not(.is-raised).k-toolbar--type-default", "border-bottom-color:%s" % t["fineLine"]),
         (".k-toolbar--text-color-black", "color:%s" % TEXT),

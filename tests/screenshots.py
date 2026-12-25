@@ -27,7 +27,7 @@ SCREENS = {
               ("facility-new-users", "en/facility/#/users/new-users"),
               ("device-reorder-channels", "en/device/#/content/rearrange_channels")],
 }
-LIGHT = {"learner": ["learn-home", "learn-library", "channel", "folder"], "coach": ["coach", "coach-passwords"],
+LIGHT = {"learner": ["learn-home", "learn-library", "channel", "folder", "resource"], "coach": ["coach", "coach-passwords"],
          "admin": ["facility", "device"]}
 # Pages that open over others, with a close or back button in their top bar (Kolibri's ImmersivePage).
 WITH_TOP_BAR = ["channel", "folder", "coach-passwords", "facility-new-users", "device-reorder-channels"]
@@ -175,6 +175,20 @@ def top_bar_check(page, name, out, problems):
     problems.append("%s: couldn't reach the top bar's button with Tab" % name)
 
 
+def pdf_check(page, name, problems):
+    """The area around a PDF's pages is dark, when the test channel's resource is a PDF."""
+    colour = page.evaluate("""() => {
+      const viewer = document.querySelector('.pdf-viewer');
+      return viewer && getComputedStyle(viewer).backgroundColor;
+    }""")
+    if not colour:
+        print("::warning::%s isn't a PDF, so the area around a PDF's pages wasn't checked" % name, flush=True)
+        return
+    print("  around the PDF's pages: %s" % colour, flush=True)
+    if max(int(v) for v in re.findall(r"\d+", colour)[:3]) > 80:
+        problems.append("%s: the area around the PDF's pages is light: %s" % (name, colour))
+
+
 def frame_check(page, base, label):
     """What a game on its Auto setting sees, in its sandboxed frame on Edugame Hub's games page: dark or light."""
     page.goto("about:blank")
@@ -311,6 +325,8 @@ def main(base, out, mode):
                         light_parts(page, "%s %s %s" % (name, who, size_name), leftovers)
                         if name in WITH_TOP_BAR:
                             top_bar_check(page, "%s %s" % (name, size_name), out, problems)
+                        if name == "resource":
+                            pdf_check(page, "%s %s" % (name, size_name), problems)
                     extra_screens(page, base, who, size_name, out, leftovers, errors)
                     page.goto(base + SCREENS[who][0][1])
                     page.wait_for_timeout(4000)

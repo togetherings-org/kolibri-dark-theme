@@ -65,7 +65,7 @@ Publishing a release attaches that file to it (`tools/build_release.sh`, run by 
 
 ## What stays as it is
 
-- **Content** shown in frames keeps its own colours: PDFs, EPUBs, videos' players, HTML5 apps and H5P. Games follow
+- **Content** shown in frames keeps its own colours: PDFs' pages, EPUBs, videos' players, HTML5 apps and H5P. Games follow
   the device's setting when they're on Auto.
 - **Parts of Kolibri the plugin can't reach:** colours written into Kolibri's own scripts rather than its theme or
   stylesheets. The plugin changes the ones it found in Kolibri 0.19.5 (fixed light colours in the stylesheets, black
