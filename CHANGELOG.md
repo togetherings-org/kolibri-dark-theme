@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- In Dark, the area around the pages of a PDF is dark. It was nearly white.
+
 ## 0.1.2
 
 - Channel cards on Library and Home are tidier, in Light and Dark: they're only as tall as what's in them, and the text is
